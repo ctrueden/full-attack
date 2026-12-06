@@ -13,5 +13,6 @@ from .dice import (
     roll_damage,
     roll_term,
 )
+from .rolled import RolledEntry, RolledTerm, enabled, evaluate, preroll
 from .style import THEMES, Theme, set_theme, theme
 from .systems import SYSTEMS, Check, GameSystem, get_system
