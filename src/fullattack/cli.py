@@ -50,6 +50,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--theme", choices=THEMES, help="color theme")
     parser.add_argument(
+        "--gui",
+        action="store_true",
+        help="also open a window for each character, alongside the REPL",
+    )
+    parser.add_argument(
         "--list", action="store_true", help="list available characters and exit"
     )
     parser.add_argument(
@@ -80,10 +85,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"full-attack: {e}", file=sys.stderr)
             return 1
         # The REPL runs in this directory, so loading what was given works there.
-        line = f"{_variable(path)} = load({str(character)!r})"
+        variable = _variable(path)
+        line = f"{variable} = load({str(character)!r})"
         setup.append(line)
         print(f"  {line}")
-        variable = _variable(path)
+        if args.gui:
+            line = f"{variable}_gui = gui({variable})"
+            setup.append(line)
+            print(f"  {line}")
         if hint.startswith("load"):
             first = next(iter([*loaded.routines, *loaded.weapons]), None)
             hint = f"{variable}.{first}()" if first else variable
