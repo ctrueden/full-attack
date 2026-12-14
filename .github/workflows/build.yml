@@ -1,0 +1,69 @@
+name: build
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "*-[0-9]+.*"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: ${{ matrix.os }} py${{ matrix.python-version }} (${{ matrix.resolution }})
+    runs-on: ${{ matrix.os }}
+    env:
+      UV_RESOLUTION: ${{ matrix.resolution }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ['3.11', '3.15']
+        resolution: [highest]
+        include:
+          # Test the declared lower bounds of direct dependencies,
+          # on the oldest supported Python.
+          - os: ubuntu-latest
+            python-version: '3.11'
+            resolution: lowest-direct
+          - os: windows-latest
+            python-version: '3.11'
+            resolution: lowest-direct
+          - os: macos-latest
+            python-version: '3.11'
+            resolution: lowest-direct
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Cache uv
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: ${{ runner.os }}-py${{ matrix.python-version }}-uv-${{ env.UV_RESOLUTION }}-${{ hashFiles('**/pyproject.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-py${{ matrix.python-version }}-uv-${{ env.UV_RESOLUTION }}-
+
+      - name: Set up uv
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install uv
+
+      - name: Run tests
+        shell: bash
+        run: |
+          bin/test.sh
+
+      - name: Lint code
+        # Linting with the oldest dev tools tests nothing about project bounds.
+        if: matrix.resolution != 'lowest-direct'
+        shell: bash
+        run: |
+          bin/lint.sh
