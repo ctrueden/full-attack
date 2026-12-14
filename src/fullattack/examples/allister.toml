@@ -18,6 +18,11 @@ bonus = 34
 damage = "1d4 weapon + ~10d6 sneak attack + 1 strength + 5 magic"
 crit_range = 19
 
+[weapons.chakram]
+ranged = true
+bonus = 29
+damage = "1d8 weapon + ~10d6 sneak attack + 20 sneak attack + 2 strength + 5 magic"
+
 [routines]
 full = [
   { weapon = "strike", label = "First unarmed strike" },
