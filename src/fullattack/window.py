@@ -536,6 +536,8 @@ class AttackTable:
             fill=COLORS["text"],
         )
 
+        # Note: Tk before 8.6.13 or so (e.g. in Python 3.11) rejects floats here.
+        width, height = round(width), round(height)
         c.configure(width=width, height=height)
         self.window.minsize(width, 0)
 
