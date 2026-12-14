@@ -1,0 +1,53 @@
+# Standard D&D 5E (2024) conditions, available to every 5e-2024 character.
+# A character file that defines a buff or condition of the same name
+# replaces it.
+#
+# Each exhaustion level takes 2 off every d20 test, attack rolls included.
+# Any advantage plus any disadvantage cancel out, leaving a normal roll.
+
+[conditions.advantage]
+advantage = true
+
+[conditions.disadvantage]
+disadvantage = true
+
+[conditions.blinded]
+disadvantage = true
+
+[conditions."exhaustion 1"]
+group = "exhaustion"
+attack = -2
+
+[conditions."exhaustion 2"]
+group = "exhaustion"
+attack = -4
+
+[conditions."exhaustion 3"]
+group = "exhaustion"
+attack = -6
+
+[conditions."exhaustion 4"]
+group = "exhaustion"
+attack = -8
+
+[conditions."exhaustion 5"]
+group = "exhaustion"
+attack = -10
+
+[conditions.frightened]  # while the source of fear is in sight
+disadvantage = true
+
+[conditions.grappled]  # against anyone but the grappler
+disadvantage = true
+
+[conditions.invisible]
+advantage = true
+
+[conditions.poisoned]
+disadvantage = true
+
+[conditions.prone]
+disadvantage = true
+
+[conditions.restrained]
+disadvantage = true

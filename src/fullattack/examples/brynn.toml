@@ -1,11 +1,11 @@
-# Brynn, a level 11 Champion fighter in D&D 5E.
+# Brynn, a level 11 Champion fighter in D&D 5E, with the 2014 rules.
 #
 # Champions crit on a natural 19 or 20. A 5E crit rolls every damage die
 # twice, but not flat bonuses. Extra Attack takes no penalty, so routine
 # entries need no `step`.
 
 name = "Brynn"
-system = "5e"
+system = "5e-2014"
 
 [weapons.greatsword]
 bonus = 9  # +4 proficiency, +5 Str
@@ -43,4 +43,4 @@ damage = "1d4 enlarge"
 advantage = true
 
 # Brynn also has 5E's standard conditions, like poisoned and invisible, and
-# the catch-all advantage and disadvantage (see systems/standard/5e.toml).
+# the catch-all advantage and disadvantage (see systems/standard/5e-2014.toml).

@@ -60,7 +60,7 @@ def test_without_a_session(capsys):
 def test_character_outside_session(capsys):
     cheat(load("brynn"))
     output = capsys.readouterr().out
-    assert output.startswith("Cheat sheet: pc is Brynn (5e)")
+    assert output.startswith("Cheat sheet: pc is Brynn (5e-2014)")
     assert 'fa = pc.attack("attack")' in output
 
 

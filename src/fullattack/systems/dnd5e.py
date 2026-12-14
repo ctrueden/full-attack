@@ -13,7 +13,7 @@ class Rules:
 
 @dataclass(frozen=True)
 class FifthEdition:
-    """D&D 5E.
+    """D&D 5E, with either the 2014 or the 2024 rules.
 
     A natural roll in the crit range is a critical hit, with no confirmation
     roll. A crit rolls all of the attack's damage dice twice, extra (~) dice
@@ -21,7 +21,7 @@ class FifthEdition:
     iterative penalty.
     """
 
-    name: str = "5e"
+    name: str
 
     def weapon_rules(self, crit_range: int = 20) -> Rules:
         return Rules(crit_range)

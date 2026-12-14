@@ -10,6 +10,8 @@ def test_get_system():
     assert get_system(pf1) is pf1
     with pytest.raises(ValueError, match="Unknown game system"):
         get_system("gurps")
+    with pytest.raises(ValueError, match='"5e-2014" or "5e-2024"'):
+        get_system("5e")
 
 
 def test_3x_check(script):

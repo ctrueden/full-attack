@@ -268,7 +268,7 @@ def test_own_buffs_replace_standard():
 
 
 def test_5e_advantage_conditions(script):
-    c = parse_character({"system": "5e", "weapons": {"sword": {"bonus": 5}}})
+    c = parse_character({"system": "5e-2024", "weapons": {"sword": {"bonus": 5}}})
     assert c.buffs["advantage"].condition and c.buffs["disadvantage"].condition
     roll = script(4, 15)
     assert c.sword(buffs="advantage", dice=roll)[1].d20 == 15
@@ -277,3 +277,14 @@ def test_5e_advantage_conditions(script):
     roll = script(4, 15)
     both = c.sword(buffs=["invisible", "disadvantage"], dice=roll)[1]
     assert both.mode is None and both.d20 == 4
+
+
+def test_5e_editions():
+    c14 = parse_character({"system": "5e-2014", "weapons": {"sword": {}}})
+    c24 = parse_character({"system": "5e-2024", "weapons": {"sword": {}}})
+    assert "grappled" not in c14.buffs
+    assert c24.buffs["grappled"].disadvantage == {"sword": True}
+    assert c14.buffs["exhaustion 3+"].disadvantage == {"sword": True}
+    c24 = c24.buff("exhaustion 2", "exhaustion 4")
+    assert c24.active == {"exhaustion 4"}
+    assert c24.buffs["exhaustion 4"].attack == {"sword": -8}

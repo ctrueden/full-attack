@@ -11,8 +11,9 @@ also drop whatever the target is immune to.
 You drive it from the Python REPL.
 
 Supported game systems: D&D 3.0 (`"3.0"`), D&D 3.5 (`"3.5"`), Pathfinder
-1E (`"pf1"`), and D&D 5E (`"5e"`). See [Game systems](#game-systems) for
-how each one handles crits and extra attacks.
+1E (`"pf1"`), and D&D 5E with the 2014 (`"5e-2014"`) or 2024 (`"5e-2024"`)
+rules. See [Game systems](#game-systems) for how each one handles crits and
+extra attacks.
 
 ## Setup
 
@@ -272,7 +273,7 @@ one, or copy it with `full-attack --init allister`.
 
 ```toml
 name = "Grog"        # optional; defaults to the file name
-system = "pf1"       # "3.0", "3.5", "pf1" or "5e"
+system = "pf1"       # "3.0", "3.5", "pf1", "5e-2014" or "5e-2024"
 
 [weapons.axe]
 bonus = 18           # attack bonus, before buffs and conditions
@@ -349,7 +350,7 @@ weapon, so add that to your own version if you need it.
 | | Buffs | Conditions |
 |---|---|---|
 | 3.0, 3.5, PF1 | `charging` +2, `flanking` +2, `fighting defensively` −4, `higher ground` +1 | `dazzled` −1, `entangled` −2, `exhausted` −3, `fatigued` −1, `frightened` −2, `invisible` +2, `prone` −4, `shaken` −2; 3.5 and PF1 also have `sickened` −2 and −2 damage and `squeezing` −4, and PF1 has `grappled` −2 |
-| 5E | | `advantage`, `invisible` (advantage); `disadvantage`, `blinded`, `frightened`, `grappled` (2024 rules), `poisoned`, `prone`, `restrained` (disadvantage) |
+| 5E | | `advantage`, `invisible` (advantage); `disadvantage`, `blinded`, `frightened`, `poisoned`, `prone`, `restrained` (disadvantage); 2014 also has `exhaustion 3+` (disadvantage), and 2024 has `grappled` (disadvantage) and `exhaustion 1` to `exhaustion 5` (−2 per level, in an `exhaustion` group) |
 
 `flanking` and `fighting defensively` are each in a group of the same name,
 `exhausted` and `fatigued` in `fatigue`, and `frightened` and `shaken` in
@@ -393,7 +394,7 @@ An expression is a list of terms joined by `+` or `-`:
 
 In every system, a natural 20 is flagged `(auto-hit)` and a natural 1
 `(auto-miss)`. [brynn.toml](src/fullattack/examples/brynn.toml) is a 5E
-character, a Champion fighter with Extra Attack and Action Surge.
+(2014) character, a Champion fighter with Extra Attack and Action Surge.
 
 ## Colors
 

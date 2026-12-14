@@ -4,7 +4,7 @@ import pytest
 
 from fullattack import get_system, load, one_attack, parse_terms, roll_damage
 
-dnd5e = get_system("5e")
+dnd5e = get_system("5e-2014")
 BRYNN = Path(__file__).parent.parent / "src" / "fullattack" / "examples" / "brynn.toml"
 
 
@@ -34,7 +34,7 @@ def test_5e_crit_doubles_all_dice_but_not_flats(script):
 
 
 def test_5e_attack_display(script):
-    o = one_attack(5, "1d8 rapier", system="5e", dice=script(20, 4, 7))
+    o = one_attack(5, "1d8 rapier", system="5e-2014", dice=script(20, 4, 7))
     text = str(o)
     assert "d20(20) + 5 = 25 (auto-hit)" in text
     assert "Crit confirm" not in text
@@ -46,7 +46,7 @@ def test_5e_attack_display(script):
     "mode, d20, shown", [("adv", 15, "adv(4, 15)"), ("dis", 4, "dis(4, 15)")]
 )
 def test_advantage(script, mode, d20, shown):
-    o = one_attack(5, "1 x", system="5e", mode=mode, dice=script(4, 15))
+    o = one_attack(5, "1 x", system="5e-2014", mode=mode, dice=script(4, 15))
     assert o.d20 == d20 and o.to_hit == d20 + 5
     assert f"{shown} + 5 = {d20 + 5}" in str(o)
     with pytest.raises(ValueError, match="Unknown d20 mode"):
