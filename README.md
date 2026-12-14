@@ -38,7 +38,9 @@ Active:     merciful, power attack, haste, good hope
 Buffs:      flanking, outflanking, held ground, combat expertise, defensive
             crane, housing spirit, corrupted outsider, death mark, challenge,
             sanctified heroism, greater heroism, smite, tiger style, charging,
-            fighting defensively, higher ground
+            fighting defensively, higher ground, target blinded, target
+            cowering, target helpless, target kneeling, target pinned, target
+            prone, target squeezing, target stunned
 Conditions: entangled, dazzled, exhausted, fatigued, frightened, grappled,
             invisible, prone, shaken, sickened, squeezing
 ```
@@ -285,6 +287,11 @@ crit_mult = 3        # x3 damage on a crit (default x2)
 bonus = 13
 damage = "1d6 bite + 3 strength"
 
+[weapons.javelin]
+bonus = 12
+damage = "1d6 javelin + 7 strength"
+ranged = true        # gets buffs' ranged values (default: melee)
+
 [routines]
 full = [
   { weapon = "axe", label = "Greataxe" },
@@ -320,6 +327,7 @@ attack = -2
 **Weapons.** Each one needs a `bonus` and a `damage` expression. In 3.x,
 `crit_range` and `crit_mult` set the critical threat range and multiplier;
 in 5E, `crit_range` sets the lowest natural roll that crits.
+Mark ranged weapons with `ranged = true`.
 The weapon's name (`axe`) doubles as a method: `grog.axe()`.
 
 **Routines.** A list of attacks, each naming a `weapon`. `step` is the
@@ -333,8 +341,11 @@ a name. An entry with a `buff` is only rolled while that buff is active.
 **Buffs and conditions** can set `attack` (a number), `damage` and
 `crit_damage` (expressions), `advantage` and `disadvantage` (true or
 false), `active`, and `group`. Each of these except `active` and `group`
-can be a single value for every weapon or a table of values per weapon. Switching on a buff switches off the others in
-its `group`, and at most one buff per group can start out `active`.
+can be a single value for every weapon or a table of values per weapon.
+In a table, the keys `melee` and `ranged` stand for every weapon of that
+kind that the table doesn't name, e.g. `attack = { melee = 4, ranged = -4 }`
+(so no weapon can be named `melee` or `ranged`).
+Switching on a buff switches off the others in its `group`, and at most one buff per group can start out `active`.
 `crit_damage` is added to critical damage as is, without being multiplied.
 Conditions go in `[conditions.NAME]` and work the same way as buffs; they
 are just listed separately. Each name must be unique across both.
@@ -349,13 +360,39 @@ weapon, so add that to your own version if you need it.
 
 | | Buffs | Conditions |
 |---|---|---|
-| 3.0, 3.5, PF1 | `charging` +2, `flanking` +2, `fighting defensively` −4, `higher ground` +1 | `dazzled` −1, `entangled` −2, `exhausted` −3, `fatigued` −1, `frightened` −2, `invisible` +2, `prone` −4, `shaken` −2; 3.5 and PF1 also have `sickened` −2 and −2 damage and `squeezing` −4, and PF1 has `grappled` −2 |
-| 5E | | `advantage`, `invisible` (advantage); `disadvantage`, `blinded`, `frightened`, `poisoned`, `prone`, `restrained` (disadvantage); 2014 also has `exhaustion 3+` (disadvantage), and 2024 has `grappled` (disadvantage) and `exhaustion 1` to `exhaustion 5` (−2 per level, in an `exhaustion` group) |
+| 3.0, 3.5, PF1 | `charging` +2 melee, `flanking` +2 melee, `fighting defensively` −4, `higher ground` +1 melee; target buffs below | `dazzled` −1, `entangled` −2, `exhausted` −3, `fatigued` −1, `frightened` −2, `invisible` +2, `prone` −4 melee, `shaken` −2; 3.5 and PF1 also have `sickened` −2 and −2 damage and `squeezing` −4, and PF1 has `grappled` −2 |
+| 5E | target buffs below | `advantage`, `invisible` (advantage); `disadvantage`, `blinded`, `frightened`, `poisoned`, `prone`, `restrained` (disadvantage); 2014 also has `exhaustion 3+` (disadvantage), and 2024 has `grappled` (disadvantage) and `exhaustion 1` to `exhaustion 5` (−2 per level, in an `exhaustion` group) |
+
+The "target …" buffs are the state of the creature you're attacking, as it
+changes your attack roll:
+
+| Target is | 3.0 | 3.5, PF1 | 5E |
+|---|---|---|---|
+| `target blinded` | +2 | +2 | advantage |
+| `target climbing` | +2 | | |
+| `target cowering` | +2 | +2 | |
+| `target helpless` | +4 melee | +4 melee | |
+| `target invisible` | | | disadvantage |
+| `target kneeling` (or sitting) | +2 melee, −2 ranged | +2 melee, −2 ranged | |
+| `target off balance` | +2 | | |
+| `target paralyzed` | | | advantage |
+| `target petrified` | | | advantage |
+| `target pinned` | +4 melee, −4 ranged | +4 melee | |
+| `target prone` | +4 melee, −4 ranged | +4 melee, −4 ranged | advantage melee, disadvantage ranged |
+| `target restrained` | | | advantage |
+| `target running` | −2 ranged | | |
+| `target squeezing` | | +4 | |
+| `target stunned` | +2 | +2 | advantage |
+| `target unconscious` | | | advantage |
+
+In 5E, a prone target really gives advantage within 5 feet and
+disadvantage beyond, which full-attack reads as melee and ranged.
 
 `flanking` and `fighting defensively` are each in a group of the same name,
-`exhausted` and `fatigued` in `fatigue`, and `frightened` and `shaken` in
-`fear`, so your own alternatives can join them: Allister's `defensive crane`
-is in the `fighting defensively` group.
+`exhausted` and `fatigued` in `fatigue`, `frightened` and `shaken` in
+`fear`, and `target kneeling` and `target prone` in `target posture`, so
+your own alternatives can join them: Allister's `defensive crane` is in the
+`fighting defensively` group.
 
 To change one, define it in the character file: your version replaces the
 standard one outright, so repeat its `group` if you want to keep it.

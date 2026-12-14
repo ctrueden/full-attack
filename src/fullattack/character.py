@@ -12,12 +12,16 @@ from .systems import GameSystem
 
 @dataclass(frozen=True)
 class Weapon:
-    """A weapon's base attack bonus, base damage, and game-system rules."""
+    """A weapon's base attack bonus, base damage, and game-system rules.
+
+    A `ranged` weapon gets a buff's ranged modifiers instead of its melee ones.
+    """
 
     name: str
     bonus: int
     damage: tuple[Term, ...]
     rules: Any
+    ranged: bool = False
 
 
 @dataclass(frozen=True)

@@ -4,20 +4,50 @@
 #
 # Ability score penalties are counted against the attack roll only; their
 # effect on Strength-based damage varies by weapon, so add it per character.
+#
+# A table with "melee" and "ranged" keys gives each kind of weapon its own
+# value; mark ranged weapons with `ranged = true` in the character file.
+# The "target ..." buffs are the target's state, as it changes your attack.
 
 [buffs.charging]  # a single melee attack
-attack = 2
+attack = { melee = 2 }
 
-[buffs.flanking]  # melee only
+[buffs.flanking]
 group = "flanking"
-attack = 2
+attack = { melee = 2 }
 
 [buffs."fighting defensively"]
 group = "fighting defensively"
 attack = -4
 
-[buffs."higher ground"]  # melee only
-attack = 1
+[buffs."higher ground"]
+attack = { melee = 1 }
+
+[buffs."target blinded"]  # also loses its Dex bonus to AC
+attack = 2
+
+[buffs."target cowering"]  # also loses its Dex bonus to AC
+attack = 2
+
+[buffs."target helpless"]  # Dex 0 (-5) too; see coup de grace
+attack = { melee = 4 }
+
+[buffs."target kneeling"]  # or sitting
+group = "target posture"
+attack = { melee = 2, ranged = -2 }
+
+[buffs."target pinned"]  # also denied its Dex bonus to AC
+attack = { melee = 4 }
+
+[buffs."target prone"]
+group = "target posture"
+attack = { melee = 4, ranged = -4 }
+
+[buffs."target squeezing"]
+attack = 4
+
+[buffs."target stunned"]  # also loses its Dex bonus to AC
+attack = 2
 
 [conditions.dazzled]
 attack = -1
@@ -43,8 +73,8 @@ attack = -2  # also -4 Dex
 [conditions.invisible]  # against sighted opponents
 attack = 2
 
-[conditions.prone]
-attack = -4  # melee only
+[conditions.prone]  # no ranged weapons but a crossbow (or 3.5 and PF1 shuriken)
+attack = { melee = -4 }
 
 [conditions.shaken]
 group = "fear"

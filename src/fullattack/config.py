@@ -89,6 +89,9 @@ def _terms(where: str, expr: str) -> tuple[Term, ...]:
         raise ValueError(f"{where}: {e}") from None
 
 
+KINDS = ("melee", "ranged")
+
+
 def _check_keys(where: str, table: dict, allowed: set[str]) -> None:
     unknown = set(table) - allowed
     if unknown:
@@ -96,13 +99,24 @@ def _check_keys(where: str, table: dict, allowed: set[str]) -> None:
 
 
 def _per_weapon(where: str, value: Any, weapons: dict) -> dict[str, Any]:
-    """Expand a value for every weapon, or check a table of values per weapon."""
+    """Expand a value for every weapon, or a table of values per weapon.
+
+    A table's keys are weapon names, or "melee" and "ranged" for every
+    weapon of that kind that the table doesn't name.
+    """
     if not isinstance(value, dict):
         return dict.fromkeys(weapons, value)
-    for weapon in value:
-        if weapon not in weapons:
-            raise ValueError(f"{where}: unknown weapon {weapon!r}")
-    return value
+    for key in value:
+        if key not in weapons and key not in KINDS:
+            raise ValueError(f"{where}: unknown weapon {key!r}")
+    expanded = {}
+    for name, weapon in weapons.items():
+        kind = "ranged" if weapon.ranged else "melee"
+        if name in value:
+            expanded[name] = value[name]
+        elif kind in value:
+            expanded[name] = value[kind]
+    return expanded
 
 
 def parse_character(data: dict[str, Any], default_name: str = "?") -> Character:
@@ -119,7 +133,11 @@ def parse_character(data: dict[str, Any], default_name: str = "?") -> Character:
     weapons = {}
     for name, table in data.get("weapons", {}).items():
         where = f"weapons.{name}"
-        rule_args = {k: v for k, v in table.items() if k not in ("bonus", "damage")}
+        if name in KINDS:
+            raise ValueError(f"{where}: {name!r} is reserved for every {name} weapon")
+        rule_args = {
+            k: v for k, v in table.items() if k not in ("bonus", "damage", "ranged")
+        }
         try:
             rules = system.weapon_rules(**rule_args)
         except TypeError:
@@ -131,6 +149,7 @@ def parse_character(data: dict[str, Any], default_name: str = "?") -> Character:
             table.get("bonus", 0),
             _terms(f"{where}.damage", table.get("damage", "")),
             rules,
+            table.get("ranged", False),
         )
 
     own = {

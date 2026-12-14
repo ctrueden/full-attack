@@ -39,8 +39,6 @@ damage = { greatsword = "10 great weapon master" }
 [buffs.enlarge]
 damage = "1d4 enlarge"
 
-[buffs."target prone"]  # advantage on melee attacks against a prone target
-advantage = true
-
-# Brynn also has 5E's standard conditions, like poisoned and invisible, and
-# the catch-all advantage and disadvantage (see systems/standard/5e-2014.toml).
+# Brynn also has 5E's standard buffs and conditions, like "target prone",
+# poisoned, and the catch-all advantage and disadvantage
+# (see systems/standard/5e-2014.toml).

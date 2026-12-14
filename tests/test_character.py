@@ -288,3 +288,39 @@ def test_5e_editions():
     c24 = c24.buff("exhaustion 2", "exhaustion 4")
     assert c24.active == {"exhaustion 4"}
     assert c24.buffs["exhaustion 4"].attack == {"sword": -8}
+
+
+RANGED = {
+    "system": "3.5",
+    "weapons": {
+        "sword": {"bonus": 10},
+        "bow": {"bonus": 8, "ranged": True},
+        "sling": {"bonus": 6, "ranged": True},
+    },
+}
+
+
+def test_melee_and_ranged_values():
+    buff = {"attack": {"melee": 2, "ranged": -2, "sling": 1}}
+    c = parse_character({**RANGED, "buffs": {"aim": buff}})
+    assert not c.weapons["sword"].ranged and c.weapons["bow"].ranged
+    # A weapon's own entry wins over its kind's.
+    assert c.buffs["aim"].attack == {"sword": 2, "bow": -2, "sling": 1}
+    c = parse_character({**RANGED, "buffs": {"aim": {"attack": {"ranged": 1}}}})
+    assert c.buffs["aim"].attack == {"bow": 1, "sling": 1}
+
+
+@pytest.mark.parametrize("kind", ["melee", "ranged"])
+def test_weapon_kind_names_reserved(kind):
+    with pytest.raises(ValueError, match="reserved"):
+        parse_character({"system": "3.5", "weapons": {kind: {}}})
+
+
+def test_standard_melee_and_ranged():
+    c = parse_character(RANGED)
+    assert c.buffs["prone"].attack == {"sword": -4}
+    assert c.buffs["target prone"].attack == {"sword": 4, "bow": -4, "sling": -4}
+    assert c.buff("target prone", "target kneeling").active == {"target kneeling"}
+    c = parse_character({**RANGED, "system": "5e-2014"})
+    assert c.buffs["target prone"].advantage == {"sword": True}
+    assert c.buffs["target prone"].disadvantage == {"bow": True, "sling": True}

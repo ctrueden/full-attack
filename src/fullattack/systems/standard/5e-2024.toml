@@ -1,9 +1,38 @@
-# Standard D&D 5E (2024) conditions, available to every 5e-2024 character.
-# A character file that defines a buff or condition of the same name
-# replaces it.
+# Standard D&D 5E (2024) buffs and conditions, available to every 5e-2024
+# character. A character file that defines a buff or condition of the same
+# name replaces it.
+#
+# A table with "melee" and "ranged" keys gives each kind of weapon its own
+# value; mark ranged weapons with `ranged = true` in the character file.
+# The "target ..." buffs are the target's state, as it changes your attack.
 #
 # Each exhaustion level takes 2 off every d20 test, attack rolls included.
 # Any advantage plus any disadvantage cancel out, leaving a normal roll.
+
+[buffs."target blinded"]
+advantage = true
+
+[buffs."target invisible"]
+disadvantage = true
+
+[buffs."target paralyzed"]  # a hit from within 5 ft is a crit
+advantage = true
+
+[buffs."target petrified"]
+advantage = true
+
+[buffs."target prone"]  # advantage within 5 ft, disadvantage beyond
+advantage = { melee = true }
+disadvantage = { ranged = true }
+
+[buffs."target restrained"]
+advantage = true
+
+[buffs."target stunned"]
+advantage = true
+
+[buffs."target unconscious"]  # a hit from within 5 ft is a crit
+advantage = true
 
 [conditions.advantage]
 advantage = true
