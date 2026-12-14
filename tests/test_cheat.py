@@ -9,6 +9,8 @@ from fullattack import cheat, load, parse_character
 def run_examples(output: str, namespace: dict) -> list[str]:
     """Execute every example of a printed cheat sheet, in order."""
     namespace.update(vars(fullattack))
+    # Note: Opening real windows would block or fail without a display.
+    namespace["gui"] = lambda character, *args, **kwargs: None
     examples = [
         line.split("  # ")[0].strip()
         for line in output.splitlines()
@@ -48,6 +50,14 @@ def test_uses_character_names(session, capsys):
     assert 'al += "smite"' in output
     assert 'al -= "haste"' in output
     assert 'al += "prone"' in output
+    assert "g = gui(al)" in output
+    assert "advantage" not in output
+
+
+def test_advantage_for_5e(session, capsys):
+    session("brynn", load("brynn"))
+    cheat()
+    assert 'brynn.attack("attack", buffs="advantage")' in capsys.readouterr().out
 
 
 def test_without_a_session(capsys):

@@ -76,7 +76,13 @@ def _combat(var: str, c: Character, target: str) -> list[tuple]:
     if condition:
         rows.append((f'{var} += "{condition}"', "conditions work the same way"))
     rows.append((_call(var, c, target, "bonus=2"), "adjust attack bonus for one roll"))
-    rows.append((_call(var, c, target, "adv=True"), "advantage (or dis=True)"))
+    if "advantage" in c.buffs:
+        rows.append(
+            (
+                _call(var, c, target, 'buffs="advantage"'),
+                "or disadvantage, for one roll",
+            )
+        )
     sections.append(("Buffs and circumstances", rows))
     return sections
 
@@ -106,6 +112,7 @@ def cheat(character: Character | None = None) -> None:
 
     rows = [
         (var, "show weapons, routines, and buffs"),
+        (f"g = gui({var})", "a window to click through the fight"),
         ('roll("2d6 fire - 1 weak")', "roll any damage expression"),
         ("characters()", "list characters you can load()"),
     ]
