@@ -31,12 +31,10 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "assertpy",
-    "build",
-    "pytest",
-    "pytest-cov",
-    "ruff",
-    "validate-pyproject[all]",
+    "build>=1.0",
+    "pytest>=8.0",
+    "ruff>=0.9",
+    "validate-pyproject[all]>=0.23",
 ]
 
 [project.scripts]
