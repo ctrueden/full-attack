@@ -146,7 +146,7 @@ class AttackTable:
         # The toolbar's ttk widgets take fonts through styles of their own.
         self._style = f"FullAttack{id(self)}"
         style = ttk.Style(self.window)
-        for kind in ("TButton", "TCheckbutton", "TLabel"):
+        for kind in ("TButton", "TLabel"):
             style.configure(f"{self._style}.{kind}", font=self.ui)
         self._scale_fonts()
 
@@ -209,16 +209,6 @@ class AttackTable:
             font=self.ui,
         ).pack(side="left")
         self.bonus_var.trace_add("write", lambda *a: self.redraw())
-        self.adv_var = tk.BooleanVar()
-        self.dis_var = tk.BooleanVar()
-        for text, var in (("Adv", self.adv_var), ("Dis", self.dis_var)):
-            ttk.Checkbutton(
-                bar,
-                text=text,
-                variable=var,
-                command=self.redraw,
-                style=f"{self._style}.TCheckbutton",
-            ).pack(side="left", padx=(8, 0))
         ttk.Button(bar, text="Clear hits (Esc)", command=self.clear, style=button).pack(
             side="left", padx=(12, 0)
         )
@@ -315,14 +305,7 @@ class AttackTable:
         """The attack as it stands, with omitted damage types dropped if `omit`."""
         if not enabled(row.rolled, row.active):
             return None
-        o = evaluate(
-            self.character,
-            row.rolled,
-            row.active,
-            self._bonus(),
-            self.adv_var.get(),
-            self.dis_var.get(),
-        )
+        o = evaluate(self.character, row.rolled, row.active, self._bonus())
         if not omit:
             return o
         return replace(

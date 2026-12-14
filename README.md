@@ -34,12 +34,12 @@ Allister (pf1)
 Weapons:    strike +35, shield +32
 Routines:   full (9)
 Active:     merciful, power attack, haste, good hope
-Buffs:      flanking, outflanking, held ground, combat expertise, fighting
-            defensively, defensive crane, housing spirit, corrupted outsider,
-            death mark, challenge, sanctified heroism, greater heroism, smite,
-            tiger style
-Conditions: dazzled, entangled, exhausted, fatigued, frightened, invisible,
-            prone, shaken, sickened
+Buffs:      flanking, outflanking, held ground, combat expertise, defensive
+            crane, housing spirit, corrupted outsider, death mark, challenge,
+            sanctified heroism, greater heroism, smite, tiger style, charging,
+            fighting defensively, higher ground
+Conditions: entangled, dazzled, exhausted, fatigued, frightened, grappled,
+            invisible, prone, shaken, sickened, squeezing
 ```
 
 To make a character of your own, start from an example:
@@ -194,6 +194,11 @@ Buffs and conditions are named sets of modifiers you can switch on and off:
 to attack bonuses, to damage, and to damage on a crit only. The character
 summary lists which ones are active.
 
+Each game system comes with standard ones that every character has, such
+as `flanking`, `charging`, `shaken` and `sickened` in 3.x, or `poisoned`
+and `invisible` in 5E (see [Standard buffs and conditions](#standard-buffs-and-conditions)).
+The rest come from the character file.
+
 For one roll only:
 
 ```python
@@ -231,16 +236,20 @@ for one roll, either for every weapon or per weapon:
 Roll two d20s and keep the higher (advantage) or lower (disadvantage):
 
 ```python
->>> brynn.attack("attack", adv=True)
+>>> brynn.attack("attack", buffs="advantage")
 #1 Attack 1: adv(15, 18) + 9 = 27
 ...
 ```
 
-Buffs and conditions can grant either one too (`advantage = true` or
-`disadvantage = true`), so `poisoned` can give disadvantage. As in 5E, any
-advantage plus any disadvantage cancel out, leaving a normal roll. This is
-meant for 5E, but it works in any system, e.g. for 3.x effects that roll
-twice and keep the better result.
+In 5E, `advantage` and `disadvantage` are standard conditions, so they
+switch on and off like any other: for one roll, for the rest of the fight
+(`brynn += "disadvantage"`), or for a single attack in the window.
+Other buffs and conditions can grant either one too (`advantage = true` or
+`disadvantage = true`), so `poisoned` gives disadvantage. As in 5E, any
+advantage plus any disadvantage cancel out, leaving a normal roll.
+
+In any system, `adv=True` or `dis=True` gives advantage or disadvantage for
+one roll, e.g. for 3.x effects that roll twice and keep the better result.
 
 ### Alternatives and stacking
 
@@ -328,6 +337,30 @@ its `group`, and at most one buff per group can start out `active`.
 `crit_damage` is added to critical damage as is, without being multiplied.
 Conditions go in `[conditions.NAME]` and work the same way as buffs; they
 are just listed separately. Each name must be unique across both.
+A buff or condition with the same name as a standard one replaces it.
+
+### Standard buffs and conditions
+
+Every character also has its game system's standard buffs and conditions,
+listed after its own. Ability score penalties (like fatigued's −2 Str and
+Dex) count against attack rolls only; how they change damage depends on the
+weapon, so add that to your own version if you need it.
+
+| | Buffs | Conditions |
+|---|---|---|
+| 3.0, 3.5, PF1 | `charging` +2, `flanking` +2, `fighting defensively` −4, `higher ground` +1 | `dazzled` −1, `entangled` −2, `exhausted` −3, `fatigued` −1, `frightened` −2, `invisible` +2, `prone` −4, `shaken` −2; 3.5 and PF1 also have `sickened` −2 and −2 damage and `squeezing` −4, and PF1 has `grappled` −2 |
+| 5E | | `advantage`, `invisible` (advantage); `disadvantage`, `blinded`, `frightened`, `grappled` (2024 rules), `poisoned`, `prone`, `restrained` (disadvantage) |
+
+`flanking` and `fighting defensively` are each in a group of the same name,
+`exhausted` and `fatigued` in `fatigue`, and `frightened` and `shaken` in
+`fear`, so your own alternatives can join them: Allister's `defensive crane`
+is in the `fighting defensively` group.
+
+To change one, define it in the character file: your version replaces the
+standard one outright, so repeat its `group` if you want to keep it.
+Allister's `flanking` is +3 thanks to a ring, and his `entangled` is −4
+because he attacks with Dex. The definitions are in
+[systems/standard](src/fullattack/systems/standard).
 
 Mistakes are reported with their location, e.g.
 `grog.toml: weapons.axe.damage: Could not parse term: 'oops'`.

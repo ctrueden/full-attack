@@ -34,6 +34,9 @@ full = [
 # A number or expression applies to every weapon; a table gives one per weapon.
 # Buffs in the same group are alternatives: switching one on switches the
 # others off.
+#
+# Allister also has PF1's standard buffs and conditions, like charging and
+# shaken (see systems/standard/pf1.toml). Defining one here replaces it.
 
 [buffs.merciful]
 active = true
@@ -53,7 +56,7 @@ active = true
 attack = 2
 damage = "2 good hope"
 
-[buffs.flanking]
+[buffs.flanking]  # replaces the standard +2
 group = "flanking"
 attack = 3  # +2 flanking, +1 ring of tactical precision
 
@@ -68,12 +71,8 @@ damage = { strike = "2 held ground", shield = "1 held ground" }  # off-hand: hal
 [buffs."combat expertise"]
 attack = -5
 
-[buffs."fighting defensively"]
-group = "fighting defensively"
-attack = -4
-
 [buffs."defensive crane"]  # fighting defensively in crane stance
-group = "fighting defensively"
+group = "fighting defensively"  # an alternative to the standard buff
 attack = -1
 
 [buffs."housing spirit"]
@@ -103,33 +102,5 @@ damage = "20 smite"
 [buffs."tiger style"]
 crit_damage = "1d4 bleed"
 
-[conditions.dazzled]
-attack = -1
-
-[conditions.entangled]
+[conditions.entangled]  # replaces the standard -2
 attack = -4  # -2 entangled, -2 from the -4 Dex penalty
-
-[conditions.exhausted]
-group = "fatigue"  # replaces fatigued
-attack = -3  # -6 Dex
-
-[conditions.fatigued]
-group = "fatigue"
-attack = -1  # -2 Dex
-
-[conditions.frightened]
-group = "fear"  # replaces shaken
-attack = -2
-
-[conditions.invisible]
-attack = 2
-
-[conditions.prone]
-attack = -4  # melee only
-
-[conditions.shaken]
-group = "fear"
-attack = -2
-
-[conditions.sickened]
-attack = -2

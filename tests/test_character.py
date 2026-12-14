@@ -4,6 +4,8 @@ from pathlib import Path
 import pytest
 
 from fullattack import load, parse_character
+from fullattack.config import standard
+from fullattack.systems import SYSTEMS
 
 EXAMPLE = (
     Path(__file__).parent.parent / "src" / "fullattack" / "examples" / "allister.toml"
@@ -209,8 +211,69 @@ def test_summary_dims_inactive():
 
     set_theme("dark")
     lines = str(parse_character(CHARACTER, "Grog")).split("\n")
-    assert (
-        lines[-2]
-        == "Buffs:      \x1b[38;5;242mbless, focus, haste, flanking, outflanking\x1b[0m"
-    )
+    buffs = next(line for line in lines if line.startswith("Buffs:"))
+    assert buffs.startswith("Buffs:      \x1b[38;5;242mbless, focus, haste, flanking,")
+    assert buffs.endswith("\x1b[0m")
     assert "\x1b[" not in lines[3]  # Active
+
+
+@pytest.mark.parametrize("system", list(SYSTEMS))
+def test_standard_buffs_parse(system):
+    """Every system's standard buffs and conditions load, with and without weapons."""
+    standard_names = {name for section in standard(system).values() for name in section}
+    assert standard_names
+    for data in ({}, {"weapons": {"axe": {}}}):
+        c = parse_character({"system": system, **data})
+        assert set(c.buffs) == standard_names
+
+
+def test_standard_buffs(script):
+    c = parse_character(CHARACTER)
+    assert c.buffs["charging"].attack == {"axe": 2, "dagger": 2}
+    assert c.buffs["sickened"].condition
+    assert c.buff("exhausted", "fatigued").active == {"rage", "fatigued"}
+    # d20, 1d8, 1d6, then two more 1d8 for a x3 crit
+    o = c.axe(buffs=["sickened", "-rage"], dice=script(10, 5, 4, 1, 1))[1]
+    assert o.bonus == 8
+    assert [(t.label, t.value) for t in o.damage.terms] == [
+        ("axe", 5),
+        ("frost", 4),
+        ("sickened", -2),
+    ]
+
+
+def test_own_buffs_replace_standard():
+    c = parse_character(CHARACTER)
+    # The character's own flanking and shaken replace the standard ones,
+    # whole: its shaken has no group, so it no longer replaces frightened.
+    assert c.buffs["flanking"].attack == {"axe": 2, "dagger": 2}
+    assert c.buff("frightened", "shaken").active == {"rage", "frightened", "shaken"}
+    # Its own come first, in order, then the standard ones.
+    assert list(c.buffs)[:8] == [
+        "rage",
+        "bless",
+        "focus",
+        "haste",
+        "flanking",
+        "outflanking",
+        "shaken",
+        "charging",
+    ]
+    # One may even switch sections, e.g. to show a condition as a buff.
+    c = parse_character(
+        {**CHARACTER, "routines": {}, "buffs": {"invisible": {"attack": 4}}}
+    )
+    assert not c.buffs["invisible"].condition
+    assert c.buffs["invisible"].attack == {"axe": 4, "dagger": 4}
+
+
+def test_5e_advantage_conditions(script):
+    c = parse_character({"system": "5e", "weapons": {"sword": {"bonus": 5}}})
+    assert c.buffs["advantage"].condition and c.buffs["disadvantage"].condition
+    roll = script(4, 15)
+    assert c.sword(buffs="advantage", dice=roll)[1].d20 == 15
+    roll = script(4, 15)
+    assert c.sword(buffs="disadvantage", dice=roll)[1].d20 == 4
+    roll = script(4, 15)
+    both = c.sword(buffs=["invisible", "disadvantage"], dice=roll)[1]
+    assert both.mode is None and both.d20 == 4

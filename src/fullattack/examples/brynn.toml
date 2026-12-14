@@ -42,14 +42,5 @@ damage = "1d4 enlarge"
 [buffs."target prone"]  # advantage on melee attacks against a prone target
 advantage = true
 
-[buffs.invisible]
-advantage = true
-
-[conditions.poisoned]
-disadvantage = true
-
-[conditions.prone]
-disadvantage = true
-
-[conditions.restrained]
-disadvantage = true
+# Brynn also has 5E's standard conditions, like poisoned and invisible, and
+# the catch-all advantage and disadvantage (see systems/standard/5e.toml).

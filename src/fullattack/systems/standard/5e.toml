@@ -1,0 +1,31 @@
+# Standard D&D 5E conditions, available to every 5e character. A character
+# file that defines a buff or condition of the same name replaces it.
+#
+# Any advantage plus any disadvantage cancel out, leaving a normal roll.
+
+[conditions.advantage]
+advantage = true
+
+[conditions.disadvantage]
+disadvantage = true
+
+[conditions.blinded]
+disadvantage = true
+
+[conditions.frightened]  # while the source of fear is in sight
+disadvantage = true
+
+[conditions.grappled]  # 2024 rules only: against anyone but the grappler
+disadvantage = true
+
+[conditions.invisible]
+advantage = true
+
+[conditions.poisoned]
+disadvantage = true
+
+[conditions.prone]
+disadvantage = true
+
+[conditions.restrained]
+disadvantage = true

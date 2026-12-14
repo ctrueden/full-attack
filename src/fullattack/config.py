@@ -19,6 +19,24 @@ def examples_dir() -> Path:
     return Path(__file__).parent / "examples"
 
 
+def standard_dir() -> Path:
+    """The directory of each game system's standard buffs and conditions."""
+    return Path(__file__).parent / "systems" / "standard"
+
+
+def standard(system: str) -> dict[str, Any]:
+    """A game system's standard buffs and conditions, as parsed TOML data.
+
+    Every character of that system has them, unless its own file defines a
+    buff or condition of the same name. A system without a file has none.
+    """
+    path = standard_dir() / f"{system}.toml"
+    if not path.is_file():
+        return {}
+    with open(path, "rb") as f:
+        return tomllib.load(f)
+
+
 def characters() -> list[str]:
     """List the names of characters in the config directory and bundled examples."""
     dirs = (config_dir(), examples_dir())
@@ -115,49 +133,62 @@ def parse_character(data: dict[str, Any], default_name: str = "?") -> Character:
             rules,
         )
 
+    own = {
+        name: (section, table)
+        for section in ("buffs", "conditions")
+        for name, table in data.get(section, {}).items()
+    }
+    for name in data.get("buffs", {}):
+        if name in data.get("conditions", {}):
+            raise ValueError(f"conditions.{name}: already defined in buffs")
+    defaults = standard(system.name)
+    standard_entries = {
+        name: (section, table)
+        for section in ("buffs", "conditions")
+        for name, table in defaults.get(section, {}).items()
+        if name not in own
+    }
+
     buffs = {}
     active = set()
-    for section in ("buffs", "conditions"):
-        for name, table in data.get(section, {}).items():
-            where = f"{section}.{name}"
-            if name in buffs:
-                raise ValueError(f"{where}: already defined in buffs")
-            _check_keys(
-                where,
-                table,
-                {
-                    "active",
-                    "attack",
-                    "damage",
-                    "crit_damage",
-                    "advantage",
-                    "disadvantage",
-                    "group",
-                },
-            )
-            attack = _per_weapon(f"{where}.attack", table.get("attack", {}), weapons)
-            adv, dis = (
-                _per_weapon(f"{where}.{key}", table.get(key, {}), weapons)
-                for key in ("advantage", "disadvantage")
-            )
-            damage = {}
-            for key in ("damage", "crit_damage"):
-                exprs = _per_weapon(f"{where}.{key}", table.get(key, {}), weapons)
-                damage[key] = {
-                    w: _terms(f"{where}.{key}.{w}", e) for w, e in exprs.items()
-                }
-            buffs[name] = Buff(
-                name,
-                attack,
-                damage["damage"],
-                damage["crit_damage"],
-                adv,
-                dis,
-                condition=section == "conditions",
-                group=table.get("group"),
-            )
-            if table.get("active", False):
-                active.add(name)
+    for name, (section, table) in {**own, **standard_entries}.items():
+        where = f"{section}.{name}"
+        if name in standard_entries:
+            where = f"{system.name} standard {where}"
+        _check_keys(
+            where,
+            table,
+            {
+                "active",
+                "attack",
+                "damage",
+                "crit_damage",
+                "advantage",
+                "disadvantage",
+                "group",
+            },
+        )
+        attack = _per_weapon(f"{where}.attack", table.get("attack", {}), weapons)
+        adv, dis = (
+            _per_weapon(f"{where}.{key}", table.get(key, {}), weapons)
+            for key in ("advantage", "disadvantage")
+        )
+        damage = {}
+        for key in ("damage", "crit_damage"):
+            exprs = _per_weapon(f"{where}.{key}", table.get(key, {}), weapons)
+            damage[key] = {w: _terms(f"{where}.{key}.{w}", e) for w, e in exprs.items()}
+        buffs[name] = Buff(
+            name,
+            attack,
+            damage["damage"],
+            damage["crit_damage"],
+            adv,
+            dis,
+            condition=section == "conditions",
+            group=table.get("group"),
+        )
+        if table.get("active", False):
+            active.add(name)
     groups = {}
     for name in active:
         group = buffs[name].group

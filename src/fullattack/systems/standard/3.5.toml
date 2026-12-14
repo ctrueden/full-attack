@@ -1,0 +1,55 @@
+# Standard D&D 3.5 buffs and conditions, available to every 3.5
+# character. A character file that defines a buff or condition of the same
+# name replaces it, e.g. to fold in a Dex penalty for a Dex-based attack.
+#
+# Ability score penalties are counted against the attack roll only; their
+# effect on Strength-based damage varies by weapon, so add it per character.
+
+[buffs.charging]
+attack = 2
+
+[buffs.flanking]
+group = "flanking"
+attack = 2
+
+[buffs."fighting defensively"]
+group = "fighting defensively"
+attack = -4
+
+[buffs."higher ground"]  # melee only
+attack = 1
+
+[conditions.dazzled]
+attack = -1
+
+[conditions.entangled]
+attack = -2  # also -4 Dex
+
+[conditions.exhausted]
+group = "fatigue"  # replaces fatigued
+attack = -3  # -6 Str and Dex
+
+[conditions.fatigued]
+group = "fatigue"
+attack = -1  # -2 Str and Dex
+
+[conditions.frightened]
+group = "fear"  # replaces shaken
+attack = -2
+
+[conditions.invisible]  # against sighted opponents
+attack = 2
+
+[conditions.prone]
+attack = -4  # melee only
+
+[conditions.shaken]
+group = "fear"
+attack = -2
+
+[conditions.sickened]
+attack = -2
+damage = "-2 sickened"
+
+[conditions.squeezing]
+attack = -4
