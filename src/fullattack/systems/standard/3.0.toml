@@ -5,10 +5,10 @@
 # Ability score penalties are counted against the attack roll only; their
 # effect on Strength-based damage varies by weapon, so add it per character.
 
-[buffs.charging]
+[buffs.charging]  # a single melee attack
 attack = 2
 
-[buffs.flanking]
+[buffs.flanking]  # melee only
 group = "flanking"
 attack = 2
 
