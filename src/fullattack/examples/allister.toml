@@ -41,7 +41,9 @@ full = [
 # others off.
 #
 # Allister also has PF1's standard buffs and conditions, like charging and
-# shaken (see systems/standard/pf1.toml). Defining one here replaces it.
+# shaken, listed at
+# https://github.com/ctrueden/full-attack/blob/main/src/fullattack/systems/standard/pf1.toml
+# Defining one here replaces it.
 
 [buffs.merciful]
 active = true
@@ -63,11 +65,11 @@ damage = "2 good hope"
 
 [buffs.flanking]  # replaces the standard +2
 group = "flanking"
-attack = 3  # +2 flanking, +1 ring of tactical precision
+attack = { melee = 3 }  # +2 flanking, +1 ring of tactical precision
 
 [buffs.outflanking]  # flanking with an ally who also has Outflank
 group = "flanking"
-attack = 5  # +4 flanking with Outflank, +1 ring of tactical precision
+attack = { melee = 5 }  # +4 flanking with Outflank, +1 ring of tactical precision
 
 [buffs."held ground"]
 attack = 2  # +4 morale to Str and Dex

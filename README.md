@@ -8,7 +8,8 @@ critical damage. You read off the attack totals, the GM says which ones hit,
 and full-attack adds up the damage, broken down by type, so you can
 also drop whatever the target is immune to.
 
-You drive it from the Python REPL.
+You drive it from the Python REPL, with an optional
+[window](#the-window) for clicking through a fight.
 
 Supported game systems: D&D 3.0 (`"3.0"`), D&D 3.5 (`"3.5"`), Pathfinder
 1E (`"pf1"`), and D&D 5E with the 2014 (`"5e-2014"`) or 2024 (`"5e-2024"`)
@@ -159,6 +160,62 @@ Common uses: a target that is immune to precision damage (`"sneak"`), not
 evil (`"holy"`), or a creature for which merciful should be off
 (`"merciful"`).
 
+## The window
+
+For a whole fight, a window is often quicker than typing: it shows the
+routine as a table, with every buff and condition as a column you can
+click.
+
+```python
+>>> g = gui(al)
+```
+
+Or start with one open: `uvx full-attack --gui allister` opens a window for
+each character named, as `allister_gui`. The REPL keeps working while the
+window is open. `gui(al, "full", zoom=1.25)` picks the routine and the size.
+
+As in the REPL, every die is rolled up front: switching buffs, calling
+hits, and dropping damage types never rerolls anything. Only **Roll** does.
+
+**Toolbar.** Pick the routine or weapon to roll, roll again (or press
+`r`), adjust every attack's bonus, clear the hits you've
+called (or press `Esc`), and zoom (or press `Ctrl` with `+`, `-`, or `0`).
+
+**One row per attack:**
+
+- **d20**: green for a natural 20, red for a natural 1, and yellow for a
+  threat. With advantage or disadvantage, the roll kept comes first and
+  the other is struck through.
+- **Bonus** and **Hit**, the attack total to call out.
+- **Conf**: in 3.x, a threat's confirmation total; in 5E, just `crit`.
+- **H**, **C**, **M**: click when the GM rules it a hit, crit, or miss.
+  Keys `1` to `9` cycle that attack through hit, crit, miss, and undecided.
+- **Dmg** and **Crit**: the attack's normal and critical damage.
+
+An attack that needs a buff, like Allister's haste attack, is grayed out
+while the buff is off. It keeps its row number, so the window's numbers
+can run ahead of the REPL's, which skip such attacks.
+
+**Buff and condition columns** (buffs in blue, conditions in red): click
+a cell to switch that buff for one attack only, say when only the first
+attack is a charge. Click the column header to switch it for every attack.
+A header's box is filled when every attack has the buff, and half-filled
+when only some do. Hover over a cell to see what it does to that attack.
+
+**Damage columns** break each attack's damage down by type. Click a
+type's header to drop it everywhere, as with `without(...)`.
+
+**The bottom row** totals the damage of the attacks you've called as hits
+and crits, by type.
+
+Back in the REPL, `g.attacks` gives the attacks as shown, with your calls
+applied, so `g.attacks.without("holy")` works as usual. `g.character` gives
+the character with the buffs you switched from column headers, so
+`al = g.character` keeps them. `g.roll()` rolls again.
+
+The window needs tkinter. Pythons from uv include it; on Linux, a system
+Python may need a package such as `python3-tk`.
+
 ## Other rolls
 
 Attack with a single weapon (a standard action, attack of opportunity, ...):
@@ -270,7 +327,7 @@ file directly with `load("path/to/grog.toml")` (the `.toml` is optional
 when the path has a `/`). `characters()` lists the names available.
 (If `$XDG_CONFIG_HOME` is set, that is used instead of `~/.config`.)
 
-See [allister.toml](src/fullattack/examples/allister.toml) for a complete
+See [allister.toml](https://github.com/ctrueden/full-attack/blob/main/src/fullattack/examples/allister.toml) for a complete
 one, or copy it with `full-attack --init allister`.
 
 ```toml
@@ -398,7 +455,7 @@ To change one, define it in the character file: your version replaces the
 standard one outright, so repeat its `group` if you want to keep it.
 Allister's `flanking` is +3 thanks to a ring, and his `entangled` is −4
 because he attacks with Dex. The definitions are in
-[systems/standard](src/fullattack/systems/standard).
+[systems/standard](https://github.com/ctrueden/full-attack/tree/main/src/fullattack/systems/standard).
 
 Mistakes are reported with their location, e.g.
 `grog.toml: weapons.axe.damage: Could not parse term: 'oops'`.
@@ -430,7 +487,7 @@ An expression is a list of terms joined by `+` or `-`:
 | 5E | natural `crit_range`–20 | no | every damage die rolled twice, `~` included; flat bonuses not | no penalty |
 
 In every system, a natural 20 is flagged `(auto-hit)` and a natural 1
-`(auto-miss)`. [brynn.toml](src/fullattack/examples/brynn.toml) is a 5E
+`(auto-miss)`. [brynn.toml](https://github.com/ctrueden/full-attack/blob/main/src/fullattack/examples/brynn.toml) is a 5E
 (2014) character, a Champion fighter with Extra Attack and Action Surge.
 
 ## Colors

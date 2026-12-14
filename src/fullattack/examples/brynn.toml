@@ -40,5 +40,5 @@ damage = { greatsword = "10 great weapon master" }
 damage = "1d4 enlarge"
 
 # Brynn also has 5E's standard buffs and conditions, like "target prone",
-# poisoned, and the catch-all advantage and disadvantage
-# (see systems/standard/5e-2014.toml).
+# poisoned, and the catch-all advantage and disadvantage, listed at
+# https://github.com/ctrueden/full-attack/blob/main/src/fullattack/systems/standard/5e-2014.toml
