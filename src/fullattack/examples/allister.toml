@@ -49,11 +49,6 @@ full = [
 active = true
 damage = { strike = "~1d6 merciful" }
 
-[buffs."power attack"]
-active = true
-attack = -5
-damage = { strike = "10 power attack", shield = "5 power attack" }  # off-hand: half
-
 [buffs.haste]
 active = true
 attack = 1
@@ -70,6 +65,16 @@ attack = { melee = 3 }  # +2 flanking, +1 ring of tactical precision
 [buffs.outflanking]  # flanking with an ally who also has Outflank
 group = "flanking"
 attack = { melee = 5 }  # +4 flanking with Outflank, +1 ring of tactical precision
+
+[buffs."power attack"]
+active = true
+attack = -5
+damage = { strike = "10 power attack", shield = "5 power attack" }  # off-hand: half
+group = "power attack"
+
+[buffs."power attack (tiger)"]  # power attack in tiger stance (drops AC instead of hit)
+damage = { strike = "10 power attack", shield = "5 power attack" }  # off-hand: half
+group = "power attack"  # an alternative to the standard version
 
 [buffs."held ground"]
 attack = 2  # +4 morale to Str and Dex
@@ -101,6 +106,10 @@ attack = 2
 
 [buffs."greater heroism"]
 attack = 4
+
+[buffs."righteous might"]
+attack = -2  # -1 size, -1 from -2 Dex
+damage = { strike = "2 righteous", shield = "1 righteous" }  # from +4 Str (off-hand: half)
 
 [buffs.smite]
 attack = 6
