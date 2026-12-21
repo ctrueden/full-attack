@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "full-attack"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Speed up D&D combat 🎲"
 license = "Unlicense"
 authors = [{name = "Curtis Rueden", email = "ctrueden@wisc.edu"}]
