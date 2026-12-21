@@ -129,6 +129,7 @@ def evaluate(
         weapon.bonus
         + sum(b.attack.get(weapon.name, 0) for b in buffs)
         + bonus
+        + rolled.entry.bonus
         + system.penalty(rolled.entry.step, weapon.rules)
     )
     return AttackOutcome(

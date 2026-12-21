@@ -72,7 +72,7 @@ buffs. With several characters loaded, pick one with `cheat(brynn)`.
 ```python
 >>> fa = al.full()
 >>> fa
-#1 First unarmed strike: d20(11) + 35 = 46
+#1 First unarmed strike: d20(11) + 33 = 44
 Damage:
  10  monk
   7  holy
@@ -354,7 +354,7 @@ full = [
   { weapon = "axe", label = "Greataxe" },
   { weapon = "axe", step = 1, label = "Greataxe (iterative)" },
   { weapon = "axe", step = 2 },
-  { weapon = "bite" },
+  { weapon = "bite", bonus = -5 },  # secondary natural attack
   { weapon = "axe", label = "Haste", buff = "haste" },
 ]
 
@@ -390,7 +390,9 @@ The weapon's name (`axe`) doubles as a method: `grog.axe()`.
 **Routines.** A list of attacks, each naming a `weapon`. `step` is the
 iterative attack number, counting from 0: in 3.x each step takes another
 −5 (step 1 is −5, step 2 is −10, and so on), and step defaults to 0. 5E
-has no iterative penalty, so `step` makes no difference there. `label`
+has no iterative penalty, so `step` makes no difference there. `bonus`
+adjusts that attack's bonus alone, on top of the weapon's, such as for
+two-weapon fighting (`bonus = -2`) or a secondary natural attack. `label`
 names the attack in the output (it defaults to the weapon name). Each
 routine is also a method: `grog.full()`. A routine and a weapon can't share
 a name. An entry with a `buff` is only rolled while that buff is active.

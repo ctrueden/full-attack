@@ -2,8 +2,8 @@
 #
 # Weapon bonuses are base values, before any of the buffs or conditions
 # below; each routine entry's `step` applies the system's iterative penalty
-# (-5 per step in PF1). Damage terms marked ~ are "extra" dice, never
-# multiplied on a PF1 crit.
+# (-5 per step in PF1), and its `bonus` adjusts that attack alone. Damage
+# terms marked ~ are "extra" dice, never multiplied on a PF1 crit.
 
 name = "Allister"
 system = "pf1"
@@ -25,15 +25,15 @@ damage = "1d8 weapon + ~10d6 sneak attack + 20 sneak attack + 2 strength +
 
 [routines]
 full = [
-  { weapon = "strike", label = "First unarmed strike" },
+  { weapon = "strike", bonus = -2, label = "First unarmed strike" },  # Two-weapon fighting
   { weapon = "shield", label = "First shield bash" },  # Shield Master waives the -2 TWF penalty
-  { weapon = "strike", step = 1, label = "Second unarmed strike" },
+  { weapon = "strike", bonus = -2, step = 1, label = "Second unarmed strike" },
   { weapon = "shield", step = 1, label = "Second shield bash" },
-  { weapon = "strike", step = 2, label = "Third unarmed strike" },
+  { weapon = "strike", bonus = -2, step = 2, label = "Third unarmed strike" },
   { weapon = "shield", step = 2, label = "Third shield bash" },
-  { weapon = "strike", step = 3, label = "Fourth unarmed strike" },
+  { weapon = "strike", bonus = -2, step = 3, label = "Fourth unarmed strike" },
   { weapon = "shield", step = 1, label = "Eternal defender slam", buff = "held ground" },  # Slam ability
-  { weapon = "strike", label = "Haste attack", buff = "haste" },
+  { weapon = "strike", bonus = -2, label = "Haste attack", buff = "haste" },
 ]
 
 # A number or expression applies to every weapon; a table gives one per weapon.

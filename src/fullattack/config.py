@@ -224,7 +224,7 @@ def parse_character(data: dict[str, Any], default_name: str = "?") -> Character:
         routine = []
         for i, entry in enumerate(entries, 1):
             where = f"routines.{name} #{i}"
-            _check_keys(where, entry, {"weapon", "step", "label", "buff"})
+            _check_keys(where, entry, {"weapon", "step", "bonus", "label", "buff"})
             if entry.get("weapon") not in weapons:
                 raise ValueError(f"{where}: unknown weapon {entry.get('weapon')!r}")
             if "buff" in entry and entry["buff"] not in buffs:

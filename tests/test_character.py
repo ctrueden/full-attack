@@ -27,7 +27,7 @@ damage = "1d4 dagger"
 [routines]
 full = [
   { weapon = "axe" },
-  { weapon = "dagger", step = 1, label = "Off hand" },
+  { weapon = "dagger", step = 1, bonus = -2, label = "Off hand" },
   { weapon = "axe", label = "Haste", buff = "haste" },
 ]
 
@@ -65,7 +65,7 @@ def test_routine(script):
     assert fa[1].label == "axe" and fa[1].bonus == 10
     assert fa[1].damage.total == 5 + 4 + 2
     assert fa[1].crit_note == "x3"
-    assert fa[2].label == "Off hand" and fa[2].bonus == 3
+    assert fa[2].label == "Off hand" and fa[2].bonus == 8 - 5 - 2
     assert fa[2].damage.total == 3 + 2
 
 
@@ -127,8 +127,9 @@ def test_load_example():
     allister = load(EXAMPLE)
     assert allister.name == "Allister"
     assert len(allister.routines["full"]) == 9
-    # Base +37/+34, with power attack (-5), haste (+1), and good hope (+2).
-    assert [o.bonus for o in allister.full()] == [35, 32, 30, 27, 25, 22, 20, 35]
+    # Base +37/+34, with power attack (-5), haste (+1), and good hope (+2),
+    # and -2 for two-weapon fighting on the strikes.
+    assert [o.bonus for o in allister.full()] == [33, 32, 28, 27, 23, 22, 18, 33]
     # The slam needs held ground (+2), and the haste attack needs haste.
     held = allister.full(buffs=["held ground", "-haste"])
     assert len(held) == 8 and held[-1].label == "Eternal defender slam"
@@ -152,11 +153,11 @@ def test_attack_modifiers(script):
     c = parse_character(CHARACTER)
     assert [o.bonus for o in c.full(buffs="haste", dice=script(*[1] * 30))] == [
         11,
-        4,
+        2,
         11,
     ]
     fa = c.full(buffs=["focus", "shaken"], bonus={"axe": 5}, dice=script(*[1] * 30))
-    assert [o.bonus for o in fa] == [13, 4]
+    assert [o.bonus for o in fa] == [13, 2]
     assert c.dagger(bonus=-1, dice=script(*[1] * 9))[1].bonus == 7
 
 

@@ -28,11 +28,13 @@ class Weapon:
 class RoutineEntry:
     """One attack in a routine: which weapon, at which iterative step.
 
+    `bonus` adjusts this attack only, such as for two-weapon fighting.
     An entry with a `buff` is only rolled while that buff is active.
     """
 
     weapon: str
     step: int = 0
+    bonus: int = 0
     label: str | None = None
     buff: str | None = None
 
@@ -179,6 +181,7 @@ class Character:
                 one_attack(
                     self._bonus(weapon, active)
                     + bonus.get(weapon.name, 0)
+                    + entry.bonus
                     + self.system.penalty(entry.step, weapon.rules),
                     terms,
                     label=entry.label or weapon.name,
