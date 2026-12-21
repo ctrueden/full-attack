@@ -170,7 +170,7 @@ click.
 >>> g = gui(al)
 ```
 
-![The full-attack graphical user interface](https://raw.githubusercontent.com/ctrueden/full-attack/0.1.0/docs/window.png)
+![The full-attack graphical user interface](https://raw.githubusercontent.com/ctrueden/full-attack/main/docs/window.png)
 
 Or start with one open: `uvx full-attack --gui allister` opens a window for
 each character named, as `allister_gui`. The REPL keeps working while the
